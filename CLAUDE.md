@@ -20,7 +20,8 @@ Extract the music from CD-BGM discs (CD-i background music) and split it into th
 - `npm install`, `npm start`
 - `node cli.js disc.bin --report report.txt` (add `--out folder --format flac` to save the songs)
 - Tests: `python3 test/make-audio.py ~/testdata/audio` (needs numpy and espeak-ng), then `node test/run.js ~/testdata` (add a case name, such as `index`, to run only that; exits with an error if anything fails)
-- `sh build.sh`: Windows and Linux packages into `dist/`
+- `sh build.sh`: Windows and Linux packages into `dist/`. `build.bat`: the Windows one, on Windows. Both run `build.js`; change settings there.
+- Song lists are copied beside the packaged app, because the file picker can't open files inside `app.asar`
 
 ## Results on real discs (use as the regression baseline)
 | Disc | archive.org item | Songs in 1.0.0 | Split |
@@ -36,7 +37,7 @@ The discs are about 2.8 GB together and are not in this package. In a cloud sess
 ## Open items
 1. **Windows:** the packaged .exe has never been started on a real PC.
 2. **Announcements:** none on the five discs, and no label for them was found. The detector was only tried on home-made discs with synthetic speech. It needs a real disc with announcements.
-3. **Muzak cuts:** still by ear, so expect some to be off by a few seconds. The count is settled: the sheet's 8 columns are the 8 programs of a full disc, but this disc only holds the first 4 (12, 13, 12 and 12 titles = 49 songs). Lyrics confirmed 7 titles in their listed places, across all four programs. With `lists/muzak-968016.txt` the app finds 49; without it, 50 (one extra, program 3 at about 45:12). "True Or False" has full stops inside the song at 41:33, 41:40, 47:13 and 47:20: they are not cuts. Intros: `beginning()` in `novelty.js` looks back up to 25 s from where the band comes in. Of 9 changes read off spectrograms, 7 now land within 2.5 s (all 9 were 4 to 15 s late before). Still about 14 s late: program 3 "True Or False" (starts about 41:27) and program 4 "You Don't Know Me" (about 10:36).
+3. **Muzak cuts:** still by ear, so expect some to be off by a few seconds. The count is settled: the sheet's 8 columns are the 8 programs of a full disc, but this disc only holds the first 4 (12, 13, 12 and 12 titles = 49 songs). Lyrics confirmed 7 titles in their listed places, across all four programs. With `lists/muzak-968016.txt` the app finds 49; without it, 50 (one extra, program 3 at about 45:12). "True Or False" has full stops inside the song at 41:33, 41:40, 47:13 and 47:20: they are not cuts. Intros: `beginning()` in `novelty.js` looks back up to 25 s from where the band comes in. Of 9 changes read off spectrograms, 7 now land within 2.5 s (before, 8 of the 9 were 6 to 16 s late). Still about 14 s late: program 3 "True Or False" (starts about 41:27) and program 4 "You Don't Know Me" (about 10:36).
 
 ## Things that are easy to break
 - AEI's `bgmindex.pro` count can be one too low. Read up to the next channel's table.

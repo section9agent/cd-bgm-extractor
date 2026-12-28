@@ -29,6 +29,10 @@ A plain text file: a line `Program 1`, then one `Artist - Title` per line in pla
 
 ## From source
 `npm install`, `npm start`. Command line: `node cli.js disc.bin --out folder --format flac --report report.txt`.
+Building the packaged app:
+- **On Windows:** install Node.js 22.12 or newer from https://nodejs.org, then double-click `build.bat`. The app lands in `dist\CD-BGM Extractor-win32-x64`.
+- **On Linux or a Steam Deck:** `npm install`, then `sh build.sh`. It makes both the Windows and Linux versions.
+
 Tests: `python3 test/make-audio.py ~/testdata/audio` (needs numpy and espeak-ng), then `node test/run.js ~/testdata`.
 
 ## Licences
