@@ -1,5 +1,6 @@
 'use strict';
 // Understands the song lists that travel with CD-BGM discs.
+const fs = require('fs'), path = require('path');
 const clean = s => s.replace(/\s+/g, ' ').trim();
 const nice = s => clean(s).toLowerCase().replace(/(^|[\s(\[\-\/."&])([a-zà-ÿ])/g, (m, a, b) => a + b.toUpperCase());
 
@@ -9,7 +10,8 @@ function philips(txt) {
   const lines = txt.split(/\r\n|\r|\n/), groups = []; let cur = null, col = null;
   const prod = /(?:Produktienummer|Product\w*)\s+(\S+)/i.exec(txt), cat = /Categor\w+\s+(.+?)(?:\s{2,}|$)/im.exec(txt);
   for (const l of lines) {
-    if (/TITEL|TITLE/i.test(l) && /DUUR|DURATION|TIME/i.test(l)) { const c = l.search(/COMPONIST|COMPOSER/i); if (c > 0) col = c; continue; }
+    if (/TITEL|TITLE/i.test(l) && /DUUR|DURATION|TIME|\bDUR\b/i.test(l)) { const c = l.search(/COMPONIST|COMPOSER/i); if (c > 0) col = c; continue; }
+    const rule = !col && /^(-{10,}\s+)-{10,}/.exec(l); if (rule) { col = rule[1].length; continue; } // no headings I know: the dashes under them show the columns too
     let m = /^\s*TRACK\s+(\d+)\s*$/i.exec(l); if (m) { cur = { n: +m[1], songs: [] }; groups.push(cur); continue; }
     if (!cur || /^[\s-]*$/.test(l)) continue;
     m = /^(.*?)\s+(?:((?:19|20)\d\d)\s+)?(\d{1,2})[.:](\d\d)\s*$/.exec(l); if (!m) continue;
@@ -49,9 +51,10 @@ function dmx(txt) {
 }
 /** Simple list for hand-made playlists: "Program 1" headings, "Artist - Title 3:45" lines. */
 function plain(txt) {
-  const groups = []; let cur = null;
+  const groups = []; let cur = null, disc = '';
   for (const raw of txt.split(/\r\n|\r|\n/)) {
-    const l = clean(raw); if (!l) continue;
+    const l = clean(raw); if (!l || l[0] === '#') continue;
+    const dm = !cur && /^disc:\s*(.+)$/i.exec(l); if (dm) { disc = dm[1]; continue; }
     let m = /^(?:program(?:me)?|track|block|segment|channel)\s*(\d+)\s*:?$/i.exec(l); if (m) { cur = { n: +m[1], songs: [] }; groups.push(cur); continue; }
     if (!cur) { cur = { n: 1, songs: [] }; groups.push(cur); }
     let t = l.replace(/^\d{1,3}[.)]\s+/, ''), s = 0;
@@ -59,7 +62,7 @@ function plain(txt) {
     const p = t.split(/\s+[-–—]\s+|\t/); if (!clean(t)) continue;
     cur.songs.push(p.length > 1 ? { artist: clean(p[0]), title: clean(p.slice(1).join(' - ')), seconds: s } : { title: clean(t), seconds: s });
   }
-  const g = groups.filter(x => x.songs.length); return g.length ? { style: 'your song list', product: '', category: '', groups: g } : null;
+  const g = groups.filter(x => x.songs.length); return g.length ? { style: 'your song list', disc, product: '', category: '', groups: g } : null;
 }
 function parseTitles(txt, allowPlain) { return philips(txt) || dmx(txt) || (allowPlain ? plain(txt) : null); }
 /** The "BGMINDEX" file: start and end disc address of every item, per channel. */
@@ -76,10 +79,22 @@ function bgmIndex(b) {
   return chans.some(c => c.length) ? chans : null;
 }
 const isText = b => { if (b.length < 8) return false; let t = 0; const n = Math.min(b.length, 4096); for (let i = 0; i < n; i++) { const c = b[i]; if (c === 9 || c === 10 || c === 13 || (c >= 32 && c < 127) || c >= 0xc0) t++; } return t / n > 0.95; };
+/** Lists that come with the app (lists/*.txt). The "Disc:" line at the top says which disc each one is for. */
+function knownList(name) {
+  const dir = path.join(__dirname, '..', 'lists'); let files = []; try { files = fs.readdirSync(dir).filter(f => /\.txt$/i.test(f)); } catch {}
+  for (const f of files) { const l = plain(fs.readFileSync(path.join(dir, f), 'utf8')); if (l && l.disc && l.disc.toLowerCase() === name.toLowerCase()) return { ...l, name: f, style: 'list that comes with the app' }; }
+  return null;
+}
+const bare = t => t.toLowerCase().replace(/[^a-z0-9]/g, '');
+/** Add the known list's artists to the disc's own titles. Only if both have the same number of songs in every program. */
+function addArtists(lists, known) {
+  const mine = joinLists(lists), theirs = known.groups; if (mine.length !== theirs.length || mine.some((g, i) => g.songs.length !== theirs[i].songs.length)) return false;
+  mine.forEach((g, i) => g.songs.forEach((s, k) => { const t = theirs[i].songs[k]; if (!s.artist && t.artist) s.artist = t.artist; if (bare(t.title) !== bare(s.title)) { s.onDisc = s.title; s.title = t.title; } })); return true;
+}
 /** Several lists in a row (say 246 then 247) are numbered on: 1-4, then 5-8. */
 function joinLists(lists) {
   const programs = [];
   for (const l of lists) for (const g of l.groups) programs.push({ list: l, n: g.n, songs: g.songs });
   return programs;
 }
-module.exports = { parseTitles, isText, joinLists, nice, bgmIndex, mbgm };
+module.exports = { parseTitles, isText, joinLists, nice, bgmIndex, mbgm, knownList, addArtists };

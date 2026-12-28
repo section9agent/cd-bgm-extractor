@@ -12,7 +12,7 @@ Extract the music from CD-BGM discs (CD-i background music) and split it into th
 - `core/image.js` image and sector layout, `cdifs.js` file system, `scan.js` sorts sectors into programs, `adpcm.js` decoder.
 - `core/titles.js` song lists and disc index, `segment.js` chooses the cuts, `novelty.js` listens for song changes when the disc has no marks.
 - `core/audio-out.js`, `encoder.js`: FLAC, WAV and MP3 output.
-- `lists/`: song lists typed in from paper sheets, for **Load song list** or `--list`.
+- `lists/`: song lists that come with the app. One whose `Disc:` line matches the disc's name is used by itself: all titles if the disc has none (Muzak), or just the artists and fuller titles if it does (Dance 1; the disc's own spelling goes in the note). `--no-known` turns this off. The Dance 1 artists were worked out from title, writers, year and length, not read from a source; Right Here Right Now is unknown and left empty.
 - `tools/practice-mix.js`: makes practice material for tuning the listener.
 - `test/`: makes home-made discs and checks the splits.
 
@@ -30,7 +30,7 @@ Extract the music from CD-BGM discs (CD-i background music) and split it into th
 | Dance 1 UK | https://archive.org/download/dance-1-uk-cd-bgm | 125 | Exact, from the index |
 | DMX Pop Style EZYPS0308 | https://archive.org/download/EZYPS0308 | 61 | Exact, from the index |
 | AEI Commuter Pop 09-1558 | https://archive.org/download/aei-music-commuter-pop-cd-i-august-2001-6890-09-1558-soundscapes | 58 | Exact, from the index |
-| Muzak Contemporary Jazz Flavors 968016 | https://archive.org/download/contemporary-jazz-flavors-968016 | 50 (49 with the list) | Guess |
+| Muzak Contemporary Jazz Flavors 968016 | https://archive.org/download/contemporary-jazz-flavors-968016 | 49 (50 with `--no-known`) | Guess |
 
 The discs are about 2.8 GB together and are not in this package. In a cloud session, archive.org and *.archive.org must be allowed in its network settings.
 

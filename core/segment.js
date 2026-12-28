@@ -179,6 +179,7 @@ function label(p, s, hasList) {
   const len = sounding(p, s.from, s.to); s.speech = speechness(p, s.from, s.to); s.notes = [];
   if (s.song) {
     s.kind = 'song'; s.sure = true; const { song } = s; s.title = song.title; s.artist = song.artist || ''; s.composer = song.composer || ''; s.year = song.year || ''; s.listed = song.seconds || 0;
+    if (song.onDisc) s.notes.push(`the disc calls it "${song.onDisc}"`);
     if (s.listed && Math.abs(len - s.listed) > Math.max(8, s.listed * 0.05)) { s.notes.push(`${Math.abs(Math.round(len - s.listed))} s ${len > s.listed ? 'longer' : 'shorter'} than listed`); s.sure = false; }
     if (s.weak) { s.notes.push('no clear silence at a cut'); s.sure = false; }
   } else {

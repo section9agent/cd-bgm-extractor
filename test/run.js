@@ -26,6 +26,8 @@ function check(name, s, truth, o) {
   // like Muzak 968016: no silences, one index entry per program, and a list with no playing times.
   // Cuts here are by ear, so `need` is a floor to catch it getting worse, not a perfect score.
   P = progs(4, 8, false, () => -7); cases.push(['muzak-style-overlap', P, { index: 'whole', overlap: true, stereo: true, basis: 'listen', need: 30, list: P.map((p, i) => `Program ${i + 1}\n` + p.map(x => x.title).join('\n')).join('\n') }]);
+  // Dance 1: headings say "DUR.", and some titles have a double space in them
+  P = progs(2, 4, false, g13); cases.push(['philips-short-heading', P, { texts: [['bgm_titels1', Buffer.from(philipsText(78, P.map(song), { short: true, wide: true }))]] }]);
   const only = process.argv[3];
   for (const [n, p, o] of cases) { if (only && !n.startsWith(only)) continue; const f = path.join(D, n + '.bin'), tf = f + '.json'; let truth; if (fs.existsSync(tf)) truth = JSON.parse(fs.readFileSync(tf)); else { truth = build(f, A, p, o); fs.writeFileSync(tf, JSON.stringify(truth)); } const s = await Session.open(f); if (o.list) s.addLists([{ name: 'list.txt', text: o.list }]); check(n, s, truth, o);
     // sound check: decoded audio against the original

@@ -1,0 +1,144 @@
+# The disc stores songwriters but no artists. These were worked out from title, writers, year and length, so a few could be wrong.
+# Program 6, song 12 has no artist: its writers (Witts/Manley/Symon) didn't match any known record.
+Disc: Dance 1
+
+Program 1
+Black Box - Ride On Time
+K.W.S. - Please Don't Go
+East Side Beat - Ride Like The Wind
+2 Unlimited - No Limit
+Sybil - When I'm Good And Ready
+Urban Cookie Collective - The Key, The Secret
+M People - Moving On Up
+CeCe Peniston - We Got A Love Thang
+Snap! - The Power
+Coldcut feat. Lisa Stansfield - People Hold On
+Adamski - Killer
+Seal - Crazy
+Cola Boy - 7 Ways To Love
+Dr. Alban - It's My Life
+Inner City - Big Fun
+49ers - Don't You Love Me
+
+Program 2
+Yazz & The Plastic Population - The Only Way Is Up
+Salt-N-Pepa - Push It
+MC Hammer - U Can't Touch This
+C+C Music Factory - Things That Make You Go Hmmm...
+Banderas - This Is Your Life
+DJ Jazzy Jeff & The Fresh Prince - Summertime
+Soul II Soul - Keep On Movin'
+Kim Appleby - G.L.A.D.
+Undercover - Baker Street
+2 Unlimited - Tribal Dance
+Cappella - U Got 2 Let The Music
+Xpansions - Move Your Body
+Kym Sims - Too Blind To See It
+Orbital - Chime
+Clivilles & Cole - A Deeper Love
+Utah Saints - Something Good
+
+Program 3
+Snap! - Rhythm Is A Dancer
+Black Box - I Don't Know Anybody Else
+The Beatmasters feat. Merlin - Who's In The House
+Coldcut feat. Yazz & The Plastic Population - Doctorin' The House
+Bass-O-Matic - Fascinating Rhythm
+Blue Pearl - Naked In The Rain
+The Beloved - Your Love Takes Me Higher
+Bizz Nizz - Don't Miss The Partyline
+Inner City - Whatcha Gonna Do With My Lovin'
+Heaven 17 - Temptation
+Sunscreem - Perfect Motion
+Haddaway - Life
+Stakka Bo - Here We Go
+Captain Hollywood Project - More & More
+M People - One Night In Heaven
+
+Program 4
+Culture Beat - Mr Vain
+2 Unlimited - Workaholic
+R.A.F. - We've Got To Live Together
+Quadrophonia - Quadrophonia
+Hammer - Do Not Pass Me By
+Kris Kross - Warm It Up
+Deee-Lite - Groove Is In The Heart
+Krush - House Arrest
+Guru Josh - Infinity
+The Farm - All Together Now
+Neneh Cherry - Buffalo Stance
+The Soup Dragons - I'm Free
+Adeva - Respect
+Black Box - Everybody Everybody
+Paula Abdul - Vibeology
+
+Program 5
+Inner City - Good Life
+Snap! - Oops Up
+Bobby Brown - Freestyle Megamix
+Salt-N-Pepa - Do You Want Me
+D Mob feat. Cathy Dennis - C'mon And Get My Love
+Shanice - I Love Your Smile
+Ace Of Base - All That She Wants
+Cherrelle - Affair
+Haddaway - What Is Love?
+Stereo MC's - Step It Up
+The Shamen - Comin' On
+Moby - Move
+The Time Frequency - The Ultimate High
+Stefano Secchi - I Say Yeah
+Opus III - It's A Fine Day
+49ers - Touch Me
+
+Program 6
+2 Unlimited - Get Ready For This
+808 State - Pacific 707
+C+C Music Factory - Gonna Make You Sweat
+Snow - Informer
+The Adventures Of Stevie V - Dirty Cash
+Soul II Soul - Back To Life
+Jellybean feat. Adele Bertei - Just A Mirage
+Inner City - Do You Love What I Feel
+MC Hammer - Pray
+Paula Abdul - Straight Up
+TLC - Ain't 2 Proud 2 Beg
+Right Here Right Now
+Apache Indian - Boom Shack-A-Lak
+Adeva - I Thank You
+Robert Howard & Kym Mazelle - Wait
+Urban Cookie Collective - Feels Like Heaven
+
+Program 7
+Snap! - Do You See The Light
+Sunscreem - Pressure Us
+The Shamen - Phorever People
+Cappella - U Got 2 Know
+Utah Saints - Believe In Me
+DJ Jazzy Jeff & The Fresh Prince - Boom! Shake The Room
+Kym Sims - Take My Advice
+West End feat. Sybil - The Love I Lost
+En Vogue - Free Your Mind
+Maxi Priest - Close To You
+Inner City - Pennies From Heaven
+Cut 'N' Move - Get Serious
+Salt-N-Pepa - Expression
+Jack 'N' Chill - The Jack That House Built
+2 Unlimited - Twilight Zone
+Bizarre Inc feat. Angie Brown - I'm Gonna Get You
+
+Program 8
+The KLF - 3am Eternal
+U.S.U.R.A. - Open Your Mind
+Rage - Run To You
+CeCe Peniston - Finally
+DNA feat. Sharon Redd - Can You Handle It?
+Technotronic - This Beat Is Technotronic
+Rozalla - Faith
+MC Tunes vs 808 State - The Only Rhyme That Bites
+Nomad - I Wanna Give You Devotion
+C+C Music Factory - Here We Go
+Snap! - Exterminate
+N-Joi - Anthem
+S-Express - Theme From S-Express
+Paula Abdul - Opposites Attract
+Alison Limerick - Make It On My Own

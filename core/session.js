@@ -2,7 +2,7 @@
 // One opened disc: everything the window (or the command line) can ask for.
 const fs = require('fs'), path = require('path');
 const { DiscImage } = require('./image'), { readFs, readFile } = require('./cdifs'), { scan, decodeRange } = require('./scan');
-const nov = require('./novelty'), { parseTitles, isText, joinLists, nice, bgmIndex, mbgm } = require('./titles'), seg = require('./segment'), { Pool } = require('./encoder');
+const nov = require('./novelty'), { parseTitles, isText, joinLists, nice, bgmIndex, mbgm, knownList, addArtists } = require('./titles'), seg = require('./segment'), { Pool } = require('./encoder');
 const lower = (a, v) => { let l = 0, h = a.length; while (l < h) { const m = (l + h) >> 1; if (a[m] < v) l = m + 1; else h = m; } return l; };
 const VERSION = require('../package.json').version;
 
@@ -26,8 +26,10 @@ class Session {
       const x = it.map(i => ({ from: sec(i.a), to: Math.min(p.seconds, sec(i.b) + p.secPerSector) })).filter(i => i.to - i.from > 1); if (x.length >= it.length * 0.8) p.index = x;
     }
     if (!s.lists.length && s.scan.stats.rtHead.length) { const l = mbgm(Buffer.concat(s.scan.stats.rtHead), (s.index || []).map(c => c.length).filter(Boolean)); if (l) { s.lists.push(l); s.listSource = 'disc'; } }
+    s.name = discName(s); const known = opt.known === false ? null : knownList(s.name);
+    if (known && !s.lists.length) { s.lists.push(known); s.listSource = 'app'; } else if (known) s.artistsFrom = addArtists(s.lists, known) ? 'app' : '';
     say('Finding where each song starts', 0.99); s.kinds = seg.judgeMarks(s.programs);
-    s.name = discName(s); s.fileName = s.img.name; s.resplit(); return s;
+    s.fileName = s.img.name; s.resplit(); return s;
   }
   /** Song list for each program, or null. Only used when the numbers can be lined up. */
   songLists() {
@@ -44,7 +46,7 @@ class Session {
   addLists(texts) {
     const ls = texts.map(t => { const l = parseTitles(t.text, true); if (l) l.name = t.name; return l; }).filter(Boolean);
     if (!ls.length) throw new Error('I couldn\'t find any song titles in that file.');
-    ls.sort((a, b) => (a.product || a.name).localeCompare(b.product || b.name, 'en', { numeric: true })); this.lists = ls; this.listSource = 'you'; const n = joinLists(ls).length;
+    ls.sort((a, b) => (a.product || a.name).localeCompare(b.product || b.name, 'en', { numeric: true })); this.lists = ls; this.listSource = 'you'; this.artistsFrom = ''; const n = joinLists(ls).length;
     this.resplit(); return { programs: n, songs: ls.reduce((a, l) => a + l.groups.reduce((x, g) => x + g.songs.length, 0), 0), matched: this.songLists().filter(Boolean).length };
   }
   wave(i, points = 2400) {
@@ -62,7 +64,7 @@ class Session {
   summary() {
     const st = this.scan.stats;
     return { version: VERSION, name: this.name, fileName: this.fileName, volume: this.fs.volume, album: this.fs.album, publisher: this.fs.publisher || '', fsOk: this.fs.ok,
-      seconds: this.programs.reduce((a, p) => a + p.seconds, 0), lists: this.lists.map(l => ({ name: l.name, style: l.style, product: l.product, category: l.category })), listSource: this.listSource, texts: this.discTexts.map(t => t.name),
+      seconds: this.programs.reduce((a, p) => a + p.seconds, 0), lists: this.lists.map(l => ({ name: l.name, style: l.style, product: l.product, category: l.category })), listSource: this.listSource, artistsFrom: this.artistsFrom || '', texts: this.discTexts.map(t => t.name),
       programs: this.programs.map((p, i) => ({ index: i, file: p.file, channel: p.channel, rate: p.coding.rate, channels: p.coding.channels, level: p.coding.level, bits: p.coding.bits, seconds: p.seconds, marks: count(p.marks.map(m => m.kind)), ...this.splits[i] })),
       extras: this.scan.extras.length, missing: st.addressJumps, kinds: this.kinds, stride: this.img.stride };
   }
