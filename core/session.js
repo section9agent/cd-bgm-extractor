@@ -38,7 +38,7 @@ class Session {
   }
   resplit(opt = {}, only = null) {
     const L = this.songLists(); this.splits ||= [];
-    this.programs.forEach((p, i) => { if (only === null || only === i) this.splits[i] = seg.split(p, { ...opt, songs: L[i], kinds: this.kinds, listen: bonus => nov.changes(this.img, p, { sense: opt.sense ?? 0.5, bonus, progress: x => (this.say || (() => {}))(`Listening for song changes in program ${i + 1}`, x) }) }); });
+    this.programs.forEach((p, i) => { if (only === null || only === i) this.splits[i] = seg.split(p, { ...opt, songs: L[i], kinds: this.kinds, listen: (bonus, count) => nov.changes(this.img, p, { sense: opt.sense ?? 0.5, bonus, count, progress: x => (this.say || (() => {}))(`Listening for song changes in program ${i + 1}`, x) }) }); });
     return this.splits;
   }
   addLists(texts) {

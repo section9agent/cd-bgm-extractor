@@ -12,14 +12,21 @@ function encSector(pcm, off, stereo, st, out, o) { const get = (c, i) => { const
     const e = encUnit(x, stereo ? st[c] : st[0]), b = o + g * 128, h = (u & 3) + (u & 4) * 2; out[b + h] = out[b + h + 4] = e.h; for (let i = 0; i < 28; i++) out[b + 16 + (u >> 1) + i * 4] |= (u & 1 ? e.n[i] << 4 : e.n[i]); } }
 const bcd = n => (Math.floor(n / 10) << 4) | (n % 10);
 function wav(f) { const b = fs.readFileSync(f); const p = b.indexOf('data') + 8; return new Int16Array(b.buffer.slice(b.byteOffset + p, b.byteOffset + b.length)); }
-/** programs: [[{name,gap}]]; opt: stereo, marks: none|trigger|record|loose, texts, offset, stride, scramble, dataOnly */
+/** programs: [[{name,gap}]]; opt: stereo, marks: none|trigger|record|loose, texts, offset, stride, scramble, dataOnly,
+ *  index: 'items' (Philips/AEI: every item listed) or 'whole' (Muzak: each program is one item); shortCount: channels whose stored count is one too low */
 function build(file, audio, programs, opt = {}) {
   const ch = programs.length, stereo = !!opt.stereo, spf = stereo ? 2016 : 4032, truth = [], tracks = programs.map((items, pi) => { const parts = []; let pos = 0; const t = [], marks = new Set(); for (const it of items) { const w = it.cache || wav(path.join(audio, it.name + '.wav')); let n = w.length / 2; if (opt.align) { const end = Math.ceil((pos + n + it.gap * 37800) / spf) * spf; parts.push([pos, w]); t.push({ name: it.name, from: pos / 37800, to: (pos + n) / 37800, title: it.title }); pos = end; } else { parts.push([pos, w]); t.push({ name: it.name, from: pos / 37800, to: (pos + n) / 37800, title: it.title }); pos += n + Math.round(it.gap * 37800); } marks.add(Math.floor(pos / spf)); }
+    if (opt.overlap) t.forEach((x, i) => { x.to = t[i + 1] ? t[i + 1].from : pos / 37800; }); // songs run together: one ends where the next begins
     truth.push(t); return { parts, len: Math.ceil(pos / spf), marks }; });
-  const files = [['cdi_bgm_app', Buffer.alloc(9000, 0x4a)], ...(opt.texts || [])], secs = [], sector = (sub, d, form2) => secs.push({ sub, d, form2 });
+  const ixItems = truth.map(t => opt.index === 'whole' ? 1 : t.length), ix = Buffer.alloc(Math.max(80, 8 + ch * 4 + ixItems.reduce((a, n) => a + n * 8, 0)));
+  const files = [['cdi_bgm_app', Buffer.alloc(9000, 0x4a)], ...(opt.index ? [['bgmindex', ix]] : []), ...(opt.texts || [])], secs = [], sector = (sub, d, form2) => secs.push({ sub, d, form2 });
   for (let i = 0; i < 16; i++) sector([0, 0, 0x20, 0], Buffer.alloc(2324), 1);
   const slots = stereo ? 4 : 8, rtLen = Math.max(...tracks.map(t => t.len)) * slots; let lba = 20; const dir = [];
   for (const [n, b] of files) { dir.push([n, lba, b.length, 0, 0]); lba += Math.ceil(b.length / 2048); } dir.push(['bgm.rtf', lba, rtLen * 2048, 0x1000, 1]);
+  if (opt.index) { // disc addresses (minute, second, frame) of the first and last sector of every item
+    ix.write('BGMINDEX', 0, 'latin1'); let o = 8 + ch * 4; const msf = (l, at) => { l += 150; ix[at] = bcd(Math.floor(l / 4500)); ix[at + 1] = bcd(Math.floor(l / 75) % 60); ix[at + 2] = bcd(l % 75); }, sec = t => Math.floor(t * 37800 / spf);
+    truth.forEach((t, c) => { const its = opt.index === 'whole' ? [{ from: 0, to: t[t.length - 1].to }] : t; ix.writeUInt16BE(its.length - ((opt.shortCount || []).includes(c) ? 1 : 0), 8 + c * 4); ix.writeUInt16BE(o, 10 + c * 4); for (const x of its) { msf(lba + sec(x.from) * slots + c, o); msf(lba + sec(x.to) * slots + c, o + 4); o += 8; } });
+  }
   const pvd = Buffer.alloc(2048), put = (b, o, s, n) => b.write(s.padEnd(n), o, 'latin1'); pvd[0] = 1; put(pvd, 1, 'CD-I ', 5); pvd[6] = 1; put(pvd, 8, 'CD-RTOS', 32); put(pvd, 40, opt.volume || 'TESTDISC', 32); pvd.writeUInt32BE(10, 136); pvd.writeUInt32BE(18, 148); put(pvd, 190, opt.album || 'Test Disc', 128); put(pvd, 318, 'Home made', 128);
   const pt = Buffer.alloc(2048); pt[0] = 1; pt.writeUInt32BE(19, 2); const D = Buffer.alloc(2048); let q = 0; const rec = (name, l, s, a, fn) => { const nb = Buffer.isBuffer(name) ? name : Buffer.from(name), pad = nb.length % 2 === 0 ? 1 : 0, L = 33 + nb.length + pad + 10; D[q] = L; D.writeUInt32BE(l, q + 6); D.writeUInt32BE(s, q + 14); D[q + 32] = nb.length; nb.copy(D, q + 33); D.writeUInt16BE(a, q + 33 + nb.length + pad + 4); D[q + 33 + nb.length + pad + 8] = fn; q += L; };
   rec(Buffer.from([0]), 19, 2048, 0x8000, 0); rec(Buffer.from([1]), 19, 2048, 0x8000, 0); for (const f of dir) rec(...f);

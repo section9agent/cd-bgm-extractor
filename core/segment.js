@@ -136,9 +136,11 @@ function split(p, opt = {}) {
   if (!cuts && !segs && opt.listen && (method === 'listen' || method === 'auto')) {
     const q = an.cand.filter(c => !c.weak && c.len >= minGap && c.t > 0.5 && c.t < T - 0.5), edge = [0, ...q.map(c => c.t), T], longest = Math.max(...edge.slice(1).map((x, i) => x - edge[i]));
     if (method === 'listen' || (p.index && p.index.length < 3) || longest > 600) {
-      const found = opt.listen(t => { let b = 0; for (const c of an.cand) if (Math.abs(c.t - t) < 6) b = Math.max(b, c.weak ? Math.min(0.12, (c.drop - 8) / 60) : 0.1 + 0.3 * Math.min(1, c.len / 0.6)); return b; });
+      const count = method === 'auto' && songs ? songs.length : 0; // a list without times still says how many songs to listen for
+      const found = opt.listen(t => { let b = 0; for (const c of an.cand) if (!c.weak && Math.abs(c.t - t) < 6) b = Math.max(b, 0.1 + 0.3 * Math.min(1, c.len / 0.6)); /* mere dips prove nothing: music is full of them */ return b; }, count);
       cuts = []; const soft = []; for (const x of found) { const y = settle(p, an, x.t); if (y.t > 5 && y.t < T - 5 && (!cuts.length || y.t - cuts[cuts.length - 1] > 20)) { cuts.push(y.t); soft.push(!y.clear); } }
       basis = 'listen'; opt.soft = soft; how = 'The songs run straight into each other here and the disc doesn\'t say where they change. I listened for the points where the music itself changes. Treat these cuts as a rough draft.';
+      if (count && cuts.length + 1 === count) how = `The songs run straight into each other and the disc doesn't say where they change. The list says there are ${count}, so I listened for the ${count - 1} likeliest places. The order comes from the list; the exact cuts are still by ear.`;
     }
   }
   if (!cuts && !segs) {
@@ -155,7 +157,8 @@ function split(p, opt = {}) {
       const left = i > 0 ? gap(segs[i].from) : 99, right = i < segs.length - 1 ? gap(segs[i].to) : 99;
       if (left <= right) { segs[i - 1].to = segs[i].to; segs.splice(i, 1); } else { segs[i + 1].from = segs[i].from; segs.splice(i, 1); } i = Math.max(-1, i - 2);
     }
-    if (songs && basis !== 'index') assign(p, segs, songs);
+    if (songs && basis === 'listen' && segs.length === songs.length) segs.forEach((x, i) => { x.song = songs[i]; });
+    else if (songs && basis !== 'index') assign(p, segs, songs);
   }
   segs = segs.filter(s => sounding(p, s.from, s.to) > 0.3);
   for (const s of segs) label(p, s, songs && basis !== undefined);
